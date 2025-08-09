@@ -29,6 +29,40 @@ export default function DoctorSelectionPage() {
     }
   }, []);
 
+  // Mock data for doctors
+  const mockDoctors = [
+    {
+      id: "dr1",
+      name: "Dr. Michael Tan",
+      specialty: "cardiology",
+      rating: "4.9",
+      currentPatients: 5,
+      maxPatients: 20,
+      isAvailable: true,
+      waitTime: 15
+    },
+    {
+      id: "dr2", 
+      name: "Dr. Sarah Lim",
+      specialty: "general",
+      rating: "4.7",
+      currentPatients: 12,
+      maxPatients: 20, 
+      isAvailable: true,
+      waitTime: 25
+    },
+    {
+      id: "dr3",
+      name: "Dr. James Wong",
+      specialty: "neurology", 
+      rating: "4.8",
+      currentPatients: 3,
+      maxPatients: 15,
+      isAvailable: true,
+      waitTime: 10
+    }
+  ];
+
   // Use mock data directly
   const departments = ["General Medicine", "Cardiology", "Neurology"];
   const doctors = mockDoctors;
@@ -115,39 +149,6 @@ export default function DoctorSelectionPage() {
     "Orthopedics",
     "Gastroenterology",
     "Dermatology"
-  ];
-
-  const mockDoctors = [
-    {
-      id: "dr1",
-      name: "Dr. Michael Tan",
-      specialty: "cardiology",
-      rating: "4.9",
-      currentPatients: 5,
-      maxPatients: 20,
-      isAvailable: true,
-      waitTime: 15
-    },
-    {
-      id: "dr2", 
-      name: "Dr. Sarah Lim",
-      specialty: "general",
-      rating: "4.7",
-      currentPatients: 12,
-      maxPatients: 20, 
-      isAvailable: true,
-      waitTime: 25
-    },
-    {
-      id: "dr3",
-      name: "Dr. James Wong",
-      specialty: "neurology", 
-      rating: "4.8",
-      currentPatients: 3,
-      maxPatients: 15,
-      isAvailable: true,
-      waitTime: 10
-    }
   ];
 
   return (
