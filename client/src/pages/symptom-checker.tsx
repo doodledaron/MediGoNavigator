@@ -13,11 +13,26 @@ export default function SymptomCheckerPage() {
 
   const submitSymptomMutation = useMutation({
     mutationFn: (symptoms: string) => 
-      apiRequest("POST", "/api/symptom-assessment", { symptoms }),
-    onSuccess: (response) => {
-      const data = response.json();
+      apiRequest("/api/symptom-assessment", {
+        method: "POST",
+        body: JSON.stringify({
+          symptoms,
+          userId: "demo-user", // In real app, get from user context
+          urgencyLevel: "routine", // Will be analyzed by backend
+          recommendedSpecialty: "general", // Will be analyzed by backend
+          painLevel: null,
+          symptomDuration: null,
+          symptomProgression: null,
+          additionalQuestions: {}
+        })
+      }),
+    onSuccess: (data) => {
       localStorage.setItem('currentAssessment', JSON.stringify(data));
+      localStorage.setItem('currentAssessmentId', data.assessment.id);
       navigate("/symptom-assessment");
+    },
+    onError: (error) => {
+      console.error("Symptom assessment error:", error);
     }
   });
 

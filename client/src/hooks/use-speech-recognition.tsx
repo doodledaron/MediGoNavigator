@@ -88,7 +88,29 @@ export function useSpeechRecognition() {
     };
 
     recognition.onerror = (event: any) => {
-      setError(`Speech recognition error: ${event.error}`);
+      const errorMessage = event.error;
+      console.error('Speech recognition error:', errorMessage);
+      
+      // Handle specific error types
+      let userFriendlyMessage = '';
+      switch (errorMessage) {
+        case 'network':
+          userFriendlyMessage = 'Network connection lost. Please check your internet connection and try again.';
+          break;
+        case 'not-allowed':
+          userFriendlyMessage = 'Microphone access denied. Please allow microphone access in your browser settings.';
+          break;
+        case 'no-speech':
+          userFriendlyMessage = 'No speech detected. Please try speaking again.';
+          break;
+        case 'audio-capture':
+          userFriendlyMessage = 'Microphone not available. Please check your microphone connection.';
+          break;
+        default:
+          userFriendlyMessage = `Speech recognition error: ${errorMessage}. Please try again.`;
+      }
+      
+      setError(userFriendlyMessage);
       setIsRecording(false);
     };
 

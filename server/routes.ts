@@ -130,19 +130,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Symptom Assessment
   app.post("/api/symptom-assessment", async (req, res) => {
     try {
-      const assessmentData = insertSymptomAssessmentSchema.parse(req.body);
+      // More flexible validation - only require essential fields
+      const { symptoms, userId, familyMemberId } = req.body;
+      
+      if (!symptoms || typeof symptoms !== 'string') {
+        return res.status(400).json({ message: "Symptoms are required" });
+      }
       
       // AI-powered symptom analysis (simplified)
-      const symptomAnalysis = analyzeSymptoms(assessmentData.symptoms);
+      const symptomAnalysis = analyzeSymptoms(symptoms);
       
-      const assessment = await storage.createSymptomAssessment({
-        ...assessmentData,
+      const assessmentData = {
+        symptoms,
+        userId: userId || null,
+        familyMemberId: familyMemberId || null,
         urgencyLevel: symptomAnalysis.urgency,
-        recommendedSpecialty: symptomAnalysis.specialty
-      });
+        recommendedSpecialty: symptomAnalysis.specialty,
+        painLevel: req.body.painLevel || null,
+        symptomDuration: req.body.symptomDuration || null,
+        symptomProgression: req.body.symptomProgression || null,
+        additionalQuestions: req.body.additionalQuestions || {}
+      };
+      
+      const assessment = await storage.createSymptomAssessment(assessmentData);
       
       res.json({ assessment, analysis: symptomAnalysis });
     } catch (error) {
+      console.error("Symptom assessment error:", error);
       res.status(400).json({ message: "Invalid assessment data", error: error.message });
     }
   });

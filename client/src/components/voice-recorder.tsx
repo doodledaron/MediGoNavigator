@@ -111,7 +111,19 @@ export default function VoiceRecorder({
       {/* Error Display */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-4 w-full max-w-sm">
-          <p className="text-red-700 text-sm">{error}</p>
+          <p className="text-red-700 text-sm font-medium">{error}</p>
+          <Button
+            onClick={() => {
+              resetTranscript();
+              startRecording();
+            }}
+            variant="outline"
+            size="sm"
+            className="mt-2 text-red-600 border-red-300 hover:bg-red-50"
+            data-testid="button-retry-recording"
+          >
+            Try Again
+          </Button>
         </div>
       )}
     </div>
