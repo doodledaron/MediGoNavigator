@@ -1,0 +1,151 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(210 25% 7.8431%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(210 25% 7.8431%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(210 25% 7.8431%);
+  --primary: hsl(214.3 83.2% 50.6%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(210 40% 98%);
+  --secondary-foreground: hsl(210 25% 7.8431%);
+  --muted: hsl(210 40% 96%);
+  --muted-foreground: hsl(210 25% 45%);
+  --accent: hsl(210 40% 95%);
+  --accent-foreground: hsl(210 25% 7.8431%);
+  --destructive: hsl(0 84.2% 60.2%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(214.3 31.8% 91.4%);
+  --input: hsl(214.3 31.8% 91.4%);
+  --ring: hsl(214.3 83.2% 50.6%);
+  --radius: 1rem;
+  
+  /* MediGo Custom Colors */
+  --medigo-blue-50: hsl(214 100% 97%);
+  --medigo-blue-500: hsl(214.3 83.2% 50.6%);
+  --medigo-blue-600: hsl(214.3 83.2% 45%);
+  --medigo-blue-700: hsl(214.3 83.2% 40%);
+  --medigo-pink-50: hsl(327 73% 97%);
+  --medigo-pink-500: hsl(330 81% 60%);
+  --medigo-pink-600: hsl(330 81% 55%);
+  
+  --font-inter: 'Inter', system-ui, sans-serif;
+}
+
+.dark {
+  --background: hsl(0 0% 3.9%);
+  --foreground: hsl(0 0% 98%);
+  --card: hsl(0 0% 3.9%);
+  --card-foreground: hsl(0 0% 98%);
+  --popover: hsl(0 0% 3.9%);
+  --popover-foreground: hsl(0 0% 98%);
+  --primary: hsl(214.3 83.2% 50.6%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(0 0% 14.9%);
+  --secondary-foreground: hsl(0 0% 98%);
+  --muted: hsl(0 0% 14.9%);
+  --muted-foreground: hsl(0 0% 63.9%);
+  --accent: hsl(0 0% 14.9%);
+  --accent-foreground: hsl(0 0% 98%);
+  --destructive: hsl(0 62.8% 30.6%);
+  --destructive-foreground: hsl(0 0% 98%);
+  --border: hsl(0 0% 14.9%);
+  --input: hsl(0 0% 14.9%);
+  --ring: hsl(214.3 83.2% 50.6%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-inter antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .medigo-gradient {
+    background: linear-gradient(135deg, var(--medigo-blue-500) 0%, var(--medigo-blue-600) 100%);
+  }
+  
+  .medigo-pink-gradient {
+    background: linear-gradient(135deg, var(--medigo-pink-500) 0%, var(--medigo-pink-600) 100%);
+  }
+
+  .pulse-ring {
+    animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  }
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.33);
+    }
+    40%, 50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.03);
+    }
+  }
+
+  .voice-wave {
+    animation: voice-wave 1s ease-in-out infinite alternate;
+  }
+
+  @keyframes voice-wave {
+    0% {
+      transform: scaleY(1);
+    }
+    100% {
+      transform: scaleY(1.5);
+    }
+  }
+
+  .mobile-container {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+  }
+
+  .elder-friendly {
+    font-size: 1.125rem;
+    line-height: 1.75;
+  }
+
+  .button-large {
+    padding: 1rem 2rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    border-radius: 0.75rem;
+    min-height: 3.5rem;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Service Worker Registration */
+@media (display-mode: standalone) {
+  body {
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
