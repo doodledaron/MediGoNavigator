@@ -21,13 +21,53 @@ export default function ConfirmationPage() {
     // Load booking details from localStorage
     const selectedHospital = localStorage.getItem('selectedHospital');
     const selectedDoctor = localStorage.getItem('selectedDoctor');
-    const userProfile = localStorage.getItem('medigoUser');
+    const queueEntry = localStorage.getItem('queueEntry');
     
-    if (selectedHospital && selectedDoctor && userProfile) {
+    // Create mock user data if not available
+    const mockUser = {
+      name: "Uncle Tan",
+      phone: "+65 9123 4567",
+      insuranceCompany: "Great Eastern"
+    };
+    
+    try {
+      const hospital = selectedHospital ? JSON.parse(selectedHospital) : {
+        name: "Singapore General Hospital",
+        address: "Outram Road, Singapore 169608"
+      };
+      
+      const doctor = selectedDoctor ? JSON.parse(selectedDoctor) : {
+        name: "Dr. Michael Tan",
+        specialty: "cardiology"
+      };
+      
+      const queue = queueEntry ? JSON.parse(queueEntry) : {
+        queuePosition: 3,
+        estimatedWaitTime: 20
+      };
+      
       setBookingDetails({
-        hospital: JSON.parse(selectedHospital),
-        doctor: JSON.parse(selectedDoctor),
-        user: JSON.parse(userProfile)
+        hospital,
+        doctor,
+        user: mockUser,
+        queuePosition: queue.queuePosition,
+        estimatedWaitTime: queue.estimatedWaitTime
+      });
+    } catch (error) {
+      console.error("Error loading booking details:", error);
+      // Set default booking details for demo
+      setBookingDetails({
+        hospital: {
+          name: "Singapore General Hospital",
+          address: "Outram Road, Singapore 169608"
+        },
+        doctor: {
+          name: "Dr. Michael Tan",
+          specialty: "cardiology"
+        },
+        user: mockUser,
+        queuePosition: 3,
+        estimatedWaitTime: 20
       });
     }
   }, []);

@@ -17,7 +17,43 @@ export default function SymptomAssessmentPage() {
     // Load assessment from localStorage (passed from symptom checker)
     const savedAssessment = localStorage.getItem('currentAssessment');
     if (savedAssessment) {
-      setAssessment(JSON.parse(savedAssessment));
+      try {
+        setAssessment(JSON.parse(savedAssessment));
+      } catch (error) {
+        console.error("Error parsing assessment:", error);
+        // Create fallback assessment for demo
+        const fallbackAssessment = {
+          assessment: {
+            id: "demo-assessment",
+            symptoms: "chest pain",
+            urgencyLevel: "urgent",
+            recommendedSpecialty: "cardiology"
+          },
+          analysis: {
+            urgency: "urgent",
+            specialty: "cardiology",
+            confidence: 0.8
+          }
+        };
+        setAssessment(fallbackAssessment);
+      }
+    } else {
+      // Create demo assessment if none exists
+      const demoAssessment = {
+        assessment: {
+          id: "demo-assessment",
+          symptoms: "chest pain",
+          urgencyLevel: "urgent", 
+          recommendedSpecialty: "cardiology"
+        },
+        analysis: {
+          urgency: "urgent",
+          specialty: "cardiology",
+          confidence: 0.85
+        }
+      };
+      setAssessment(demoAssessment);
+      localStorage.setItem('currentAssessment', JSON.stringify(demoAssessment));
     }
   }, []);
 

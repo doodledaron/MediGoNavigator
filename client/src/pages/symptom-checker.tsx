@@ -11,50 +11,49 @@ export default function SymptomCheckerPage() {
   const [transcript, setTranscript] = useState("");
   const [selectedSymptom, setSelectedSymptom] = useState("");
 
+  // Skip API calls - just create mock data and navigate
   const submitSymptomMutation = useMutation({
     mutationFn: async (symptoms: string) => {
-      const response = await apiRequest("/api/symptom-assessment", {
-        method: "POST",
-        body: JSON.stringify({
+      // Simulate processing delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Create mock assessment based on symptoms
+      let urgency = "routine";
+      let specialty = "general";
+      
+      if (symptoms.toLowerCase().includes("chest pain")) {
+        urgency = "urgent";
+        specialty = "cardiology";
+      } else if (symptoms.toLowerCase().includes("headache")) {
+        urgency = "routine";
+        specialty = "neurology";
+      } else if (symptoms.toLowerCase().includes("fever")) {
+        urgency = "urgent";
+        specialty = "general";
+      }
+      
+      return {
+        assessment: {
+          id: `demo-${Date.now()}`,
           symptoms,
-          userId: "demo-user", // In real app, get from user context
-          urgencyLevel: "routine", // Will be analyzed by backend
-          recommendedSpecialty: "general", // Will be analyzed by backend
-          painLevel: null,
-          symptomDuration: null,
-          symptomProgression: null,
-          additionalQuestions: {}
-        })
-      });
-      return response;
+          urgencyLevel: urgency,
+          recommendedSpecialty: specialty
+        },
+        analysis: {
+          urgency,
+          specialty,
+          confidence: 0.85
+        }
+      };
     },
     onSuccess: (data) => {
-      console.log("Assessment response:", data);
+      console.log("Assessment created:", data);
       localStorage.setItem('currentAssessment', JSON.stringify(data));
-      if (data.assessment?.id) {
-        localStorage.setItem('currentAssessmentId', data.assessment.id);
-      }
+      localStorage.setItem('currentAssessmentId', data.assessment.id);
       navigate("/symptom-assessment");
     },
     onError: (error) => {
-      console.error("Symptom assessment error:", error);
-      // For demo purposes, navigate anyway with mock data
-      const mockAssessment = {
-        assessment: {
-          id: "demo-assessment",
-          symptoms,
-          urgencyLevel: "routine",
-          recommendedSpecialty: "general"
-        },
-        analysis: {
-          urgency: "routine",
-          specialty: "general",
-          confidence: 0.8
-        }
-      };
-      localStorage.setItem('currentAssessment', JSON.stringify(mockAssessment));
-      localStorage.setItem('currentAssessmentId', "demo-assessment");
-      navigate("/symptom-assessment");
+      console.error("Assessment creation error:", error);
     }
   });
 

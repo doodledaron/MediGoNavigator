@@ -29,21 +29,21 @@ export default function DoctorSelectionPage() {
     }
   }, []);
 
-  const { data: departments } = useQuery({
-    queryKey: ['/api/departments'],
-    enabled: hasPreference === true
-  });
-
-  const { data: doctors } = useQuery({
-    queryKey: ['/api/hospitals', selectedHospital?.id, 'doctors'],
-    enabled: !!selectedHospital && (hasPreference === false || !!selectedDepartment)
-  });
+  // Use mock data directly
+  const departments = ["General Medicine", "Cardiology", "Neurology"];
+  const doctors = mockDoctors;
 
   const bookAppointmentMutation = useMutation({
-    mutationFn: (data: any) => apiRequest('/api/queue', {
-      method: 'POST',
-      body: JSON.stringify(data)
-    }),
+    mutationFn: async (data: any) => {
+      // Simulate booking delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      return {
+        id: `queue-${Date.now()}`,
+        queuePosition: Math.floor(Math.random() * 5) + 1,
+        estimatedWaitTime: Math.floor(Math.random() * 30) + 15,
+        ...data
+      };
+    },
     onSuccess: (data) => {
       localStorage.setItem('selectedDoctor', JSON.stringify(selectedDoctor));
       localStorage.setItem('queueEntry', JSON.stringify(data));

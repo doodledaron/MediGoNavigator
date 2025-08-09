@@ -106,11 +106,9 @@ export default function HospitalRecommendationsPage() {
     }
   ];
 
-  const { data: hospitals, isLoading } = useQuery({
-    queryKey: ['/api/hospitals', assessment?.assessment?.recommendedSpecialty],
-    enabled: !!assessment?.assessment?.recommendedSpecialty,
-    initialData: mockHospitals // Use mock data as fallback
-  });
+  // Use mock data directly instead of API calls
+  const hospitals = mockHospitals;
+  const isLoading = false;
 
   const handleSelectHospital = (hospitalId: string) => {
     setSelectedHospital(hospitalId);
