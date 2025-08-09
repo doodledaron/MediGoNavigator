@@ -19,6 +19,8 @@ import HospitalEntrancePage from "./pages/hospital-entrance";
 import IndoorNavigationPage from "./pages/indoor-navigation";
 import DepartmentQueuePage from "./pages/department-queue";
 import FamilyRegistrationPage from "./pages/family-registration";
+import DoctorSelectionPage from "./pages/doctor-selection";
+import ConfirmationPage from "./pages/confirmation";
 import NotFoundPage from "./pages/not-found";
 
 // Context for user state
@@ -55,6 +57,8 @@ function Router() {
       <Route path="/indoor-navigation" component={IndoorNavigationPage} />
       <Route path="/queue" component={DepartmentQueuePage} />
       <Route path="/family-registration" component={FamilyRegistrationPage} />
+      <Route path="/doctor-selection" component={DoctorSelectionPage} />
+      <Route path="/confirmation" component={ConfirmationPage} />
       <Route component={NotFoundPage} />
     </Switch>
   );

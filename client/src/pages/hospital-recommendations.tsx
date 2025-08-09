@@ -21,6 +21,7 @@ export default function HospitalRecommendationsPage() {
   const [, navigate] = useLocation();
   const [assessment, setAssessment] = useState<any>(null);
   const [selectedHospital, setSelectedHospital] = useState<string | null>(null);
+  const [hospitalFilter, setHospitalFilter] = useState<"all" | "public" | "private">("all");
 
   useEffect(() => {
     const savedAssessment = localStorage.getItem('currentAssessment');
@@ -39,7 +40,7 @@ export default function HospitalRecommendationsPage() {
     const selectedHospitalData = hospitals?.find((h: Hospital) => h.id === hospitalId);
     if (selectedHospitalData) {
       localStorage.setItem('selectedHospital', JSON.stringify(selectedHospitalData));
-      navigate("/navigation");
+      navigate("/doctor-selection");
     }
   };
 
