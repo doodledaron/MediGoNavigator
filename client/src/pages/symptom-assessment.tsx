@@ -12,6 +12,7 @@ export default function SymptomAssessmentPage() {
   const [painLevel, setPainLevel] = useState<number | null>(null);
   const [symptomDuration, setSymptomDuration] = useState<string>("");
   const [symptomProgression, setSymptomProgression] = useState<string>("");
+  const [isConfirmed, setIsConfirmed] = useState(false);
 
   useEffect(() => {
     // Load assessment from localStorage (passed from symptom checker)
@@ -42,7 +43,7 @@ export default function SymptomAssessmentPage() {
       const demoAssessment = {
         assessment: {
           id: "demo-assessment",
-          symptoms: "chest pain",
+          symptoms: "I have chest pain that started this morning",
           urgencyLevel: "urgent", 
           recommendedSpecialty: "cardiology"
         },
@@ -50,6 +51,13 @@ export default function SymptomAssessmentPage() {
           urgency: "urgent",
           specialty: "cardiology",
           confidence: 0.85
+        },
+        patientDetails: {
+          mainSymptom: "Chest pain",
+          whenStarted: "This morning around 8 AM",
+          elaboration: "Sharp pain in the center of chest, gets worse when I breathe deeply or move around. Pain level is about 7 out of 10.",
+          duration: "About 4 hours now",
+          additionalSymptoms: ["Shortness of breath", "Mild nausea"]
         }
       };
       setAssessment(demoAssessment);
