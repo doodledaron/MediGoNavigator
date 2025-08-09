@@ -56,6 +56,7 @@ function Router() {
       <Route path="/hospital-entrance" component={HospitalEntrancePage} />
       <Route path="/indoor-navigation" component={IndoorNavigationPage} />
       <Route path="/queue" component={DepartmentQueuePage} />
+      <Route path="/department-queue" component={DepartmentQueuePage} />
       <Route path="/family-registration" component={FamilyRegistrationPage} />
       <Route path="/doctor-selection" component={DoctorSelectionPage} />
       <Route path="/confirmation" component={ConfirmationPage} />
