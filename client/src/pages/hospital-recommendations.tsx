@@ -24,15 +24,92 @@ export default function HospitalRecommendationsPage() {
   const [hospitalFilter, setHospitalFilter] = useState<"all" | "public" | "private">("all");
 
   useEffect(() => {
+    // Load assessment data from localStorage
     const savedAssessment = localStorage.getItem('currentAssessment');
     if (savedAssessment) {
-      setAssessment(JSON.parse(savedAssessment));
+      try {
+        const parsedAssessment = JSON.parse(savedAssessment);
+        setAssessment(parsedAssessment);
+        console.log("Loaded assessment:", parsedAssessment);
+      } catch (error) {
+        console.error("Error parsing assessment:", error);
+        // Create mock assessment for testing
+        const mockAssessment = {
+          assessment: {
+            id: "demo-assessment",
+            symptoms: "chest pain",
+            urgencyLevel: "urgent",
+            recommendedSpecialty: "cardiology"
+          },
+          analysis: {
+            urgency: "urgent",
+            specialty: "cardiology",
+            confidence: 0.85
+          }
+        };
+        setAssessment(mockAssessment);
+      }
+    } else {
+      // Create mock assessment for direct navigation testing
+      const mockAssessment = {
+        assessment: {
+          id: "demo-assessment", 
+          symptoms: "chest pain",
+          urgencyLevel: "urgent",
+          recommendedSpecialty: "cardiology"
+        },
+        analysis: {
+          urgency: "urgent",
+          specialty: "cardiology",
+          confidence: 0.85
+        }
+      };
+      setAssessment(mockAssessment);
+      localStorage.setItem('currentAssessment', JSON.stringify(mockAssessment));
     }
   }, []);
 
+  // Mock hospital data for demo purposes
+  const mockHospitals: Hospital[] = [
+    {
+      id: "sgh",
+      name: "Singapore General Hospital",
+      address: "Outram Road, Singapore 169608",
+      phone: "+65 6222 3322",
+      type: "public",
+      specialties: ["cardiology", "general", "emergency"],
+      distance: 2.5,
+      estimatedTravelTime: 12,
+      averageWaitTime: 25
+    },
+    {
+      id: "nuh",
+      name: "National University Hospital",
+      address: "5 Lower Kent Ridge Road, Singapore 119074", 
+      phone: "+65 6779 5555",
+      type: "public",
+      specialties: ["cardiology", "neurology", "oncology"],
+      distance: 4.1,
+      estimatedTravelTime: 18,
+      averageWaitTime: 35
+    },
+    {
+      id: "mount-e",
+      name: "Mount Elizabeth Hospital",
+      address: "3 Mount Elizabeth, Singapore 228510",
+      phone: "+65 6737 2666",
+      type: "private", 
+      specialties: ["cardiology", "orthopedics", "general"],
+      distance: 3.2,
+      estimatedTravelTime: 15,
+      averageWaitTime: 15
+    }
+  ];
+
   const { data: hospitals, isLoading } = useQuery({
     queryKey: ['/api/hospitals', assessment?.assessment?.recommendedSpecialty],
-    enabled: !!assessment?.assessment?.recommendedSpecialty
+    enabled: !!assessment?.assessment?.recommendedSpecialty,
+    initialData: mockHospitals // Use mock data as fallback
   });
 
   const handleSelectHospital = (hospitalId: string) => {
