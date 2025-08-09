@@ -1,0 +1,108 @@
+🎯 MediGo — The Mobile Hospital Registration & Navigation Assistant
+"From home to hospital, all in one app"
+
+1. At Home — Pre-Visit AI Triage & Hospital Selection
+Flow:
+
+Sign Up / Profile Setup
+
+Personal details
+
+Insurance details (auto-read via RAG on insurance policy doc)
+
+Location & preferences (public/private hospital priority)
+
+Symptom Check via Voice-Assistant
+
+“Can you tell me what’s troubling you today?”
+
+“When did it start?”
+
+“Has it gotten better, worse, or stayed the same?”
+
+AI Severity Assessment
+
+Classifies urgency (Emergency / Urgent / Routine)
+
+Matches symptom category (e.g., cardiology, ortho, general)
+
+Hospital Finder
+
+Confirms location/postcode
+
+Filters by specialty, availability, wait time, travel time
+
+Suggests Top 3 Hospitals (public/private priority based on insurance)
+
+Name
+
+Distance
+
+Estimated travel + wait time
+
+Phone number
+
+2. En Route / Arrival — IoT-Assisted Indoor Navigation
+Hospital Entrance:
+
+Scan NFC at entrance to start indoor journey
+
+Receives turn-by-turn navigation (with clear images or AR markers)
+
+Stops at NFC checkpoints (Lift, Lobby, Department)
+
+Department Check-In:
+
+Scan NFC at department to:
+
+Register arrival
+
+See queue position, estimated waiting time, and people ahead (Haidilao-style UI)
+
+Live countdown to your turn
+
+Push notification when your number is called
+
+3. Inside the Hospital — Real-Time Updates
+Queue status updates to phone
+
+Notifications when doctor is ready
+
+Option to request help from staff (elder-friendly emergency button)
+
+Automatic re-navigation if department changes (e.g., redirected to another floor)
+
+🛠 Technology Stack
+Layer	Tools
+Frontend	Next.js (PWA), TailwindCSS, SpeechSynthesis API, Web NFC API (Android) + QR fallback
+Backend	FastAPI / Node.js, n8n for automation (hospital DB + wait times), LangChain for RAG on insurance docs
+AI	Lightweight LLM for symptom triage + severity classification
+IoT	NFC tags at checkpoints, optional BLE beacons (future)
+Integration	Hospital system APIs for availability, queue info
+Hosting	Vercel (frontend), Render / Railway (backend)
+
+📍 Hackathon Demo Flow (for Uncle Tan)
+Uncle Tan opens MediGo → says “I have chest discomfort since yesterday”.
+
+AI detects medium urgency cardiology → suggests 3 hospitals ranked by ETA + waiting time.
+
+Uncle Tan picks Hospital A (public).
+
+At hospital entrance → taps phone on NFC → app shows photo directions to Lift Lobby.
+
+Taps at department NFC → sees Queue: 5 people ahead, ~18 min wait.
+
+Real-time notification: “You’re next in 2 minutes, please prepare”.
+
+Uncle Tan enters consultation on time without getting lost.
+
+💡 Why Judges Will Love It
+Solves multiple real pain points: pre-visit confusion, hospital choice, indoor wayfinding, queue anxiety.
+
+Cost-effective: NFC tags are cheap, no expensive beacons needed for MVP.
+
+Scalable: Works in any hospital with minimal infra.
+
+Elder-friendly: Big buttons, voice assistant, clear images.
+
+its a mobile web app. Keep it white (primary) + lightblue (seconday) + pinky (tertiary color)
