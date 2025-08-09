@@ -3,15 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, AlertTriangle, Heart, User } from "lucide-react";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { Star } from "lucide-react";
 
 export default function SymptomAssessmentPage() {
   const [, navigate] = useLocation();
   const [assessment, setAssessment] = useState<any>(null);
-  const [painLevel, setPainLevel] = useState<number | null>(null);
-  const [symptomDuration, setSymptomDuration] = useState<string>("");
-  const [symptomProgression, setSymptomProgression] = useState<string>("");
   const [isConfirmed, setIsConfirmed] = useState(false);
 
   useEffect(() => {
@@ -26,7 +21,7 @@ export default function SymptomAssessmentPage() {
         const fallbackAssessment = {
           assessment: {
             id: "demo-assessment",
-            symptoms: "chest pain",
+            symptoms: "I have chest pain that started this morning",
             urgencyLevel: "urgent",
             recommendedSpecialty: "cardiology"
           },
@@ -34,6 +29,13 @@ export default function SymptomAssessmentPage() {
             urgency: "urgent",
             specialty: "cardiology",
             confidence: 0.8
+          },
+          patientDetails: {
+            mainSymptom: "Chest pain",
+            whenStarted: "This morning around 8 AM",
+            elaboration: "Sharp pain in the center of chest, gets worse when I breathe deeply or move around. Pain level is about 7 out of 10.",
+            duration: "About 4 hours now",
+            additionalSymptoms: ["Shortness of breath", "Mild nausea"]
           }
         };
         setAssessment(fallbackAssessment);
@@ -89,15 +91,18 @@ export default function SymptomAssessmentPage() {
   };
 
   const handleContinue = () => {
+    if (!isConfirmed) {
+      setIsConfirmed(true);
+      return;
+    }
+    
     // Save current assessment state
-    const updatedAssessment = {
-      ...assessment,
-      painLevel,
-      symptomDuration,
-      symptomProgression
-    };
-    localStorage.setItem('currentAssessment', JSON.stringify(updatedAssessment));
+    localStorage.setItem('currentAssessment', JSON.stringify(assessment));
     navigate("/hospitals");
+  };
+
+  const handleBackToVoice = () => {
+    navigate("/symptom-checker");
   };
 
   if (!assessment) {
@@ -128,177 +133,133 @@ export default function SymptomAssessmentPage() {
       </div>
 
       <div className="flex-1 p-6 space-y-6 overflow-y-auto">
-        {/* Urgency Assessment */}
-        <Card className={`border-2 ${getUrgencyColor(assessment.assessment?.urgencyLevel || 'routine')}`}>
-          <CardContent className="p-4">
-            <div className="flex items-center space-x-3 mb-3">
-              <div className={`w-12 h-12 ${getUrgencyIcon(assessment.assessment?.urgencyLevel || 'routine')} rounded-full flex items-center justify-center`}>
-                <AlertTriangle className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h3 className="font-bold text-lg capitalize">
-                  {assessment.assessment?.urgencyLevel === 'urgent' ? 'Medium Urgency' : 
-                   assessment.assessment?.urgencyLevel === 'emergency' ? 'High Urgency' : 'Routine Care'}
-                </h3>
-                <p className="">
-                  {assessment.assessment?.urgencyLevel === 'urgent' ? 'Should be seen within 4-6 hours' :
-                   assessment.assessment?.urgencyLevel === 'emergency' ? 'Seek immediate medical attention' :
-                   'Can be scheduled for regular appointment'}
-                </p>
-              </div>
-            </div>
-            <p className="">
-              Based on your symptoms, this appears to be a {assessment.assessment?.recommendedSpecialty}-related concern 
-              {assessment.assessment?.urgencyLevel === 'urgent' ? ' that should be evaluated promptly.' : 
-               assessment.assessment?.urgencyLevel === 'emergency' ? ' requiring immediate attention.' : 
-               ' that can be addressed during regular clinic hours.'}
-            </p>
-          </CardContent>
-        </Card>
+        {!isConfirmed ? (
+          <>
+            {/* Patient Information Summary */}
+            <Card className="border border-gray-200">
+              <CardContent className="p-6">
+                <h3 className="font-semibold text-lg mb-4 text-gray-900">Please confirm your information:</h3>
+                
+                {/* Main Symptom */}
+                <div className="mb-4">
+                  <h4 className="font-medium text-gray-700 mb-2">Main Symptom:</h4>
+                  <p className="text-gray-900 bg-gray-50 p-3 rounded-lg">
+                    {assessment.patientDetails?.mainSymptom || "Chest pain"}
+                  </p>
+                </div>
 
-        {/* Recommended Specialty */}
-        <Card className="bg-medigo-blue-50 border border-medigo-blue-200">
-          <CardContent className="p-4">
-            <h3 className="font-semibold text-medigo-blue-900 text-lg mb-2">Recommended Specialty</h3>
-            <div className="flex items-center space-x-3 p-3 bg-white rounded-lg">
-              <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                <IconComponent className="w-5 h-5 text-red-500" />
-              </div>
-              <div>
-                <h4 className="font-semibold capitalize">{assessment.assessment?.recommendedSpecialty || 'General Medicine'}</h4>
-                <p className="text-gray-600 text-sm">
-                  {assessment.assessment?.recommendedSpecialty === 'cardiology' ? 'Heart and cardiovascular specialist' :
-                   assessment.assessment?.recommendedSpecialty === 'neurology' ? 'Brain and nervous system specialist' :
-                   'General medical practitioner'}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+                {/* When Started */}
+                <div className="mb-4">
+                  <h4 className="font-medium text-gray-700 mb-2">When did it start:</h4>
+                  <p className="text-gray-900 bg-gray-50 p-3 rounded-lg">
+                    {assessment.patientDetails?.whenStarted || "This morning around 8 AM"}
+                  </p>
+                </div>
 
-        {/* Available Doctors */}
-        <Card className="bg-white border border-gray-200">
-          <CardContent className="p-4">
-            <h3 className="font-semibold text-lg mb-4">
-              Available {assessment.assessment?.recommendedSpecialty ? 
-                assessment.assessment.recommendedSpecialty.charAt(0).toUpperCase() + 
-                assessment.assessment.recommendedSpecialty.slice(1) + 'ists' : 'Doctors'} Today
-            </h3>
+                {/* Elaboration */}
+                <div className="mb-4">
+                  <h4 className="font-medium text-gray-700 mb-2">Details:</h4>
+                  <p className="text-gray-900 bg-gray-50 p-3 rounded-lg">
+                    {assessment.patientDetails?.elaboration || "Sharp pain in the center of chest, gets worse when I breathe deeply or move around. Pain level is about 7 out of 10."}
+                  </p>
+                </div>
+
+                {/* Additional Symptoms */}
+                {assessment.patientDetails?.additionalSymptoms && (
+                  <div className="mb-4">
+                    <h4 className="font-medium text-gray-700 mb-2">Additional symptoms:</h4>
+                    <div className="space-y-2">
+                      {assessment.patientDetails.additionalSymptoms.map((symptom: string, index: number) => (
+                        <p key={index} className="text-gray-900 bg-gray-50 p-2 rounded-lg text-sm">
+                          • {symptom}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Confirmation Buttons */}
             <div className="space-y-3">
-              <div className="flex items-center space-x-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                  <User className="w-6 h-6 text-green-600" />
-                </div>
-                <div className="flex-1">
-                  <h4 className="font-semibold">Dr. Sarah Lim</h4>
-                  <p className="text-gray-600 text-sm">Singapore General Hospital</p>
-                  <p className="text-green-600 text-sm font-medium">Available - 2 patients ahead</p>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
-                  <User className="w-6 h-6 text-yellow-600" />
-                </div>
-                <div className="flex-1">
-                  <h4 className="font-semibold">Dr. Michael Tan</h4>
-                  <p className="text-gray-600 text-sm">National Heart Centre</p>
-                  <p className="text-yellow-600 text-sm font-medium">Busy - 8 patients ahead</p>
-                </div>
-              </div>
+              <Button 
+                onClick={handleContinue} 
+                className="w-full bg-green-600 hover:bg-green-700 text-white py-4 text-lg"
+                data-testid="button-confirm-info"
+              >
+                Yes, this information is correct
+              </Button>
+              <Button 
+                onClick={handleBackToVoice} 
+                variant="outline"
+                className="w-full border-gray-300 text-gray-700 py-4 text-lg"
+                data-testid="button-back-to-voice"
+              >
+                No, let me record again
+              </Button>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Follow-up Questions */}
-        <div className="space-y-4">
-          <h3 className="font-semibold text-lg">A few more questions:</h3>
-          
-          <Card className="bg-white border border-gray-200">
-            <CardContent className="p-4 space-y-4">
-              <div>
-                <p className="font-medium mb-3">When did the symptoms start?</p>
-                <div className="grid grid-cols-2 gap-3">
-                  <button 
-                    className={`py-2 px-4 rounded-xl font-medium border-2 ${
-                      symptomDuration === 'yesterday' 
-                        ? 'border-medigo-blue-500 bg-medigo-blue-50 text-medigo-blue-700' 
-                        : 'border-gray-300 hover:bg-gray-50'
-                    }`}
-                    onClick={() => setSymptomDuration('yesterday')}
-                    data-testid="button-duration-yesterday"
-                  >
-                    Yesterday
-                  </button>
-                  <button 
-                    className={`py-2 px-4 rounded-xl font-medium border-2 ${
-                      symptomDuration === 'today' 
-                        ? 'border-medigo-blue-500 bg-medigo-blue-50 text-medigo-blue-700' 
-                        : 'border-gray-300 hover:bg-gray-50'
-                    }`}
-                    onClick={() => setSymptomDuration('today')}
-                    data-testid="button-duration-today"
-                  >
-                    Today
-                  </button>
+          </>
+        ) : (
+          <>
+            {/* Urgency Assessment */}
+            <Card className={`border-2 ${getUrgencyColor(assessment.assessment?.urgencyLevel || 'routine')}`}>
+              <CardContent className="p-4">
+                <div className="flex items-center space-x-3 mb-3">
+                  <div className={`w-12 h-12 ${getUrgencyIcon(assessment.assessment?.urgencyLevel || 'routine')} rounded-full flex items-center justify-center`}>
+                    <AlertTriangle className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg capitalize">
+                      {assessment.assessment?.urgencyLevel === 'urgent' ? 'Medium Urgency' : 
+                       assessment.assessment?.urgencyLevel === 'emergency' ? 'High Urgency' : 'Routine Care'}
+                    </h3>
+                    <p className="">
+                      {assessment.assessment?.urgencyLevel === 'urgent' ? 'Should be seen within 4-6 hours' :
+                       assessment.assessment?.urgencyLevel === 'emergency' ? 'Seek immediate medical attention' :
+                       'Can be scheduled for regular appointment'}
+                    </p>
+                  </div>
                 </div>
-              </div>
+                <p className="">
+                  Based on your symptoms, this appears to be a {assessment.assessment?.recommendedSpecialty}-related concern 
+                  {assessment.assessment?.urgencyLevel === 'urgent' ? ' that should be evaluated promptly.' : 
+                   assessment.assessment?.urgencyLevel === 'emergency' ? ' requiring immediate attention.' : 
+                   ' that can be addressed during regular clinic hours.'}
+                </p>
+              </CardContent>
+            </Card>
 
-              <div>
-                <p className="font-medium mb-3">How would you rate the pain (1-10)?</p>
-                <div className="flex space-x-2 overflow-x-auto">
-                  {Array.from({ length: 10 }, (_, i) => i + 1).map((level) => (
-                    <button 
-                      key={level}
-                      className={`w-10 h-10 rounded-full text-sm font-medium border-2 flex-shrink-0 ${
-                        painLevel === level 
-                          ? 'border-medigo-blue-500 bg-medigo-blue-50 text-medigo-blue-700' 
-                          : 'border-gray-300 hover:bg-gray-50'
-                      }`}
-                      onClick={() => setPainLevel(level)}
-                      data-testid={`button-pain-level-${level}`}
-                    >
-                      {level}
-                    </button>
-                  ))}
+            {/* Recommended Specialty */}
+            <Card className="bg-medigo-blue-50 border border-medigo-blue-200">
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-medigo-blue-900 text-lg mb-2">Recommended Specialty</h3>
+                <div className="flex items-center space-x-3 p-3 bg-white rounded-lg">
+                  <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                    <IconComponent className="w-5 h-5 text-red-500" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold capitalize">{assessment.assessment?.recommendedSpecialty || 'General Medicine'}</h4>
+                    <p className="text-gray-600 text-sm">
+                      {assessment.assessment?.recommendedSpecialty === 'cardiology' ? 'Heart and cardiovascular specialist' :
+                       assessment.assessment?.recommendedSpecialty === 'neurology' ? 'Brain and nervous system specialist' :
+                       'General medical practitioner'}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              </CardContent>
+            </Card>
+          </>
+        )}
+      </div>
 
-              <div>
-                <p className="font-medium mb-3">Have symptoms gotten:</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {['better', 'same', 'worse'].map((progression) => (
-                    <button 
-                      key={progression}
-                      className={`py-2 px-3 rounded-xl text-sm font-medium border-2 ${
-                        symptomProgression === progression 
-                          ? progression === 'same' 
-                            ? 'border-orange-500 bg-orange-50 text-orange-700'
-                            : 'border-medigo-blue-500 bg-medigo-blue-50 text-medigo-blue-700'
-                          : 'border-gray-300 hover:bg-gray-50'
-                      }`}
-                      onClick={() => setSymptomProgression(progression)}
-                      data-testid={`button-progression-${progression}`}
-                    >
-                      {progression.charAt(0).toUpperCase() + progression.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      {/* Continue Button */}
+      {isConfirmed && (
+        <div className="p-6 bg-white border-t border-gray-200">
+          <Button onClick={handleContinue} className="w-full bg-medigo-blue-600 hover:bg-medigo-blue-700 text-white py-4 text-lg" data-testid="button-continue">
+            Find Hospitals
+          </Button>
         </div>
-      </div>
-
-      <div className="p-6 border-t border-gray-200">
-        <Button 
-          onClick={handleContinue}
-          className="w-full button-large medigo-gradient text-white"
-          data-testid="button-find-hospitals"
-        >
-          Find Hospitals
-        </Button>
-      </div>
+      )}
     </div>
   );
 }
