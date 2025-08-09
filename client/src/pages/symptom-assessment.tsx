@@ -7,7 +7,6 @@ import { useLocation } from "wouter";
 export default function SymptomAssessmentPage() {
   const [, navigate] = useLocation();
   const [assessment, setAssessment] = useState<any>(null);
-  const [isConfirmed, setIsConfirmed] = useState(false);
 
   useEffect(() => {
     // Load assessment from localStorage (passed from symptom checker)
@@ -91,12 +90,7 @@ export default function SymptomAssessmentPage() {
   };
 
   const handleContinue = () => {
-    if (!isConfirmed) {
-      setIsConfirmed(true);
-      return;
-    }
-    
-    // Save current assessment state
+    // Save current assessment state and navigate
     localStorage.setItem('currentAssessment', JSON.stringify(assessment));
     navigate("/hospitals");
   };
@@ -133,133 +127,93 @@ export default function SymptomAssessmentPage() {
       </div>
 
       <div className="flex-1 p-6 space-y-6 overflow-y-auto">
-        {!isConfirmed ? (
-          <>
-            {/* Patient Information Summary */}
-            <Card className="border border-gray-200">
-              <CardContent className="p-6">
-                <h3 className="font-semibold text-lg mb-4 text-gray-900">Please confirm your information:</h3>
-                
-                {/* Main Symptom */}
-                <div className="mb-4">
-                  <h4 className="font-medium text-gray-700 mb-2">Main Symptom:</h4>
-                  <p className="text-gray-900 bg-gray-50 p-3 rounded-lg">
-                    {assessment.patientDetails?.mainSymptom || "Chest pain"}
-                  </p>
-                </div>
+        {/* Urgency Assessment */}
+        <Card className={`border-2 ${getUrgencyColor(assessment.assessment?.urgencyLevel || 'routine')}`}>
+          <CardContent className="p-5">
+            <div className="flex items-center space-x-4 mb-4">
+              <div className={`w-14 h-14 ${getUrgencyIcon(assessment.assessment?.urgencyLevel || 'routine')} rounded-full flex items-center justify-center`}>
+                <AlertTriangle className="w-7 h-7 text-white" />
+              </div>
+              <div>
+                <h3 className="font-bold text-xl">
+                  {assessment.assessment?.urgencyLevel === 'urgent' ? 'Medium Priority' : 
+                   assessment.assessment?.urgencyLevel === 'emergency' ? 'High Priority' : 'Routine Care'}
+                </h3>
+                <p className="text-gray-600">
+                  {assessment.assessment?.urgencyLevel === 'urgent' ? 'See a doctor within 4-6 hours' :
+                   assessment.assessment?.urgencyLevel === 'emergency' ? 'Seek immediate medical attention' :
+                   'Can schedule regular appointment'}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-                {/* When Started */}
-                <div className="mb-4">
-                  <h4 className="font-medium text-gray-700 mb-2">When did it start:</h4>
-                  <p className="text-gray-900 bg-gray-50 p-3 rounded-lg">
-                    {assessment.patientDetails?.whenStarted || "This morning around 8 AM"}
-                  </p>
-                </div>
+        {/* Recommended Specialty */}
+        <Card className="bg-blue-50 border border-blue-200">
+          <CardContent className="p-5">
+            <h3 className="font-semibold text-gray-800 text-lg mb-4">Recommended Specialist</h3>
+            <div className="flex items-center space-x-4 p-4 bg-white rounded-lg border">
+              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                <IconComponent className="w-6 h-6 text-blue-600" />
+              </div>
+              <div>
+                <h4 className="font-bold text-lg capitalize">{assessment.assessment?.recommendedSpecialty || 'General Medicine'}</h4>
+                <p className="text-gray-600">
+                  {assessment.assessment?.recommendedSpecialty === 'cardiology' ? 'Heart and cardiovascular specialist' :
+                   assessment.assessment?.recommendedSpecialty === 'neurology' ? 'Brain and nervous system specialist' :
+                   'General medical practitioner'}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-                {/* Elaboration */}
-                <div className="mb-4">
-                  <h4 className="font-medium text-gray-700 mb-2">Details:</h4>
-                  <p className="text-gray-900 bg-gray-50 p-3 rounded-lg">
-                    {assessment.patientDetails?.elaboration || "Sharp pain in the center of chest, gets worse when I breathe deeply or move around. Pain level is about 7 out of 10."}
-                  </p>
-                </div>
+        {/* Patient Information Confirmation */}
+        <Card className="border border-gray-300">
+          <CardContent className="p-5">
+            <h3 className="font-semibold text-lg mb-4 text-gray-900">Please confirm your information:</h3>
+            
+            <div className="space-y-4">
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-medium text-gray-700 mb-1">Symptom:</h4>
+                <p className="text-gray-900">{assessment.patientDetails?.mainSymptom || "Chest pain"}</p>
+              </div>
 
-                {/* Additional Symptoms */}
-                {assessment.patientDetails?.additionalSymptoms && (
-                  <div className="mb-4">
-                    <h4 className="font-medium text-gray-700 mb-2">Additional symptoms:</h4>
-                    <div className="space-y-2">
-                      {assessment.patientDetails.additionalSymptoms.map((symptom: string, index: number) => (
-                        <p key={index} className="text-gray-900 bg-gray-50 p-2 rounded-lg text-sm">
-                          • {symptom}
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-medium text-gray-700 mb-1">Started:</h4>
+                <p className="text-gray-900">{assessment.patientDetails?.whenStarted || "This morning around 8 AM"}</p>
+              </div>
 
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-medium text-gray-700 mb-1">Description:</h4>
+                <p className="text-gray-900">{assessment.patientDetails?.elaboration || "Sharp pain in the center of chest, gets worse when I breathe deeply or move around. Pain level is about 7 out of 10."}</p>
+              </div>
+            </div>
+            
             {/* Confirmation Buttons */}
-            <div className="space-y-3">
+            <div className="mt-6 space-y-3">
               <Button 
                 onClick={handleContinue} 
-                className="w-full bg-green-600 hover:bg-green-700 text-white py-4 text-lg"
+                className="w-full bg-green-600 hover:bg-green-700 text-white py-4 text-lg font-medium"
                 data-testid="button-confirm-info"
               >
-                Yes, this information is correct
+                ✓ Yes, this is correct
               </Button>
               <Button 
                 onClick={handleBackToVoice} 
                 variant="outline"
-                className="w-full border-gray-300 text-gray-700 py-4 text-lg"
+                className="w-full border-gray-300 text-gray-700 py-3 text-base"
                 data-testid="button-back-to-voice"
               >
-                No, let me record again
+                Record again
               </Button>
             </div>
-          </>
-        ) : (
-          <>
-            {/* Urgency Assessment */}
-            <Card className={`border-2 ${getUrgencyColor(assessment.assessment?.urgencyLevel || 'routine')}`}>
-              <CardContent className="p-4">
-                <div className="flex items-center space-x-3 mb-3">
-                  <div className={`w-12 h-12 ${getUrgencyIcon(assessment.assessment?.urgencyLevel || 'routine')} rounded-full flex items-center justify-center`}>
-                    <AlertTriangle className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-lg capitalize">
-                      {assessment.assessment?.urgencyLevel === 'urgent' ? 'Medium Urgency' : 
-                       assessment.assessment?.urgencyLevel === 'emergency' ? 'High Urgency' : 'Routine Care'}
-                    </h3>
-                    <p className="">
-                      {assessment.assessment?.urgencyLevel === 'urgent' ? 'Should be seen within 4-6 hours' :
-                       assessment.assessment?.urgencyLevel === 'emergency' ? 'Seek immediate medical attention' :
-                       'Can be scheduled for regular appointment'}
-                    </p>
-                  </div>
-                </div>
-                <p className="">
-                  Based on your symptoms, this appears to be a {assessment.assessment?.recommendedSpecialty}-related concern 
-                  {assessment.assessment?.urgencyLevel === 'urgent' ? ' that should be evaluated promptly.' : 
-                   assessment.assessment?.urgencyLevel === 'emergency' ? ' requiring immediate attention.' : 
-                   ' that can be addressed during regular clinic hours.'}
-                </p>
-              </CardContent>
-            </Card>
-
-            {/* Recommended Specialty */}
-            <Card className="bg-medigo-blue-50 border border-medigo-blue-200">
-              <CardContent className="p-4">
-                <h3 className="font-semibold text-medigo-blue-900 text-lg mb-2">Recommended Specialty</h3>
-                <div className="flex items-center space-x-3 p-3 bg-white rounded-lg">
-                  <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                    <IconComponent className="w-5 h-5 text-red-500" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold capitalize">{assessment.assessment?.recommendedSpecialty || 'General Medicine'}</h4>
-                    <p className="text-gray-600 text-sm">
-                      {assessment.assessment?.recommendedSpecialty === 'cardiology' ? 'Heart and cardiovascular specialist' :
-                       assessment.assessment?.recommendedSpecialty === 'neurology' ? 'Brain and nervous system specialist' :
-                       'General medical practitioner'}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </>
-        )}
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Continue Button */}
-      {isConfirmed && (
-        <div className="p-6 bg-white border-t border-gray-200">
-          <Button onClick={handleContinue} className="w-full bg-medigo-blue-600 hover:bg-medigo-blue-700 text-white py-4 text-lg" data-testid="button-continue">
-            Find Hospitals
-          </Button>
-        </div>
-      )}
+
     </div>
   );
 }
